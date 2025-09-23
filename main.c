@@ -1,6 +1,5 @@
 // main.c
 #include "mumsh.h"
-#include <stdio.h>
 
 int main(void) {
     char line[MAX_LINE];
