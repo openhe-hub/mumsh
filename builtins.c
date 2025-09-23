@@ -7,6 +7,7 @@ int is_builtin_command(const char* cmd) {
 
 void handle_builtin_command(command_t *cmd) {
     if (strcmp(cmd->argv[0], "exit") == 0) {
+        printf("exit\n");
         exit(0);
     } else if (strcmp(cmd->argv[0], "cd") == 0) {
         if (cmd->argv[1] == NULL) {
