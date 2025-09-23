@@ -1,6 +1,7 @@
 // builtins.c
 #include "mumsh.h"
 #include "builtins.h"
+#include <stdio.h>
 
 int is_builtin_command(const char* cmd) {
     return strcmp(cmd, "exit") == 0 || strcmp(cmd, "cd") == 0 || strcmp(cmd, "pwd") == 0;
@@ -17,6 +18,5 @@ void handle_builtin_command(command_t *cmd) {
             perror("mumsh: cd");
         }
     } else if (strcmp(cmd->argv[0], "pwd") == 0) {
-        // TODO: add pwd logic
     }
 }
