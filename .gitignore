@@ -2,10 +2,8 @@
 *
 
 # Allow .c and .h files
-!src
-!src/*.c
-!include
-!include/*.h
+!*.c
+!*.h
 
 # Allow Makefile & CMake
 !Makefile
