@@ -7,8 +7,9 @@
 !include
 !include/*.h
 
-# Allow Makefile
+# Allow Makefile & CMake
 !Makefile
+!CMakeLists.txt
 
 # Allow README.md
 !README.md
