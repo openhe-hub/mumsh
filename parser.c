@@ -1,5 +1,6 @@
 // parser.c
 #include "mumsh.h"
+#include "parser.h"
 
 int read_command_line(char *line) {
     if(fgets(line, MAX_LINE, stdin) == NULL) {

@@ -1,5 +1,6 @@
 // builtins.c
 #include "mumsh.h"
+#include "builtins.h"
 
 int is_builtin_command(const char* cmd) {
     return strcmp(cmd, "exit") == 0 || strcmp(cmd, "cd") == 0 || strcmp(cmd, "pwd") == 0;
