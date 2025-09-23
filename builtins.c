@@ -15,6 +15,6 @@ void handle_builtin_command(command_t *cmd) {
             perror("mumsh: cd");
         }
     } else if (strcmp(cmd->argv[0], "pwd") == 0) {
-        // 实现 pwd 的逻辑
+        // TODO: add pwd logic
     }
 }
