@@ -2,18 +2,88 @@
 #include "mumsh.h"
 
 int read_command_line(char *line) {
-    // fgets的逻辑...
-    // 如果是EOF (Ctrl+D)，返回-1
+    if(fgets(line, MAX_LINE, stdin) == NULL) {
+        if(feof(stdin)) {
+            return -1; // EOF
+        } else {
+            perror("fgets");
+            return -1; // read err
+        }
+    }
+    line[strcspn(line, "\n")] = '\0';
     return 0;
 }
 
 int parse_command_line(char *line, command_t *cmd) {
-    // 这里是解析的核心逻辑
-    // 1. 初始化 cmd 结构体
-    // 2. 使用 strtok 分割字符串
-    // 3. 循环检查每个 token 是 '<', '>', '>>' 还是普通参数
-    // 4. 填充 cmd->argv, cmd->input_file, cmd->output_file 等
-    // 5. 确保 cmd->argv 最后是 NULL
-    // TODO: 未来扩展此函数以支持管道'|'，可以将其分割成多个 command_t
-    return 1; // 目前只处理一个简单命令
+    // 1. reset command_t
+    cmd->input_file = NULL;
+    cmd->output_file = NULL;
+    cmd->append = 0;
+    for (int i = 0; i < MAX_ARGS; i++) {
+        cmd->argv[i] = NULL;
+    }
+
+    // if null, return 0
+    if (line == NULL || *line == '\0') {
+        return 0;
+    }
+
+    // 2. split line into tokens
+    char *token;
+    int argc = 0;
+    // FSM
+    enum { STATE_NORMAL, STATE_IN_REDIR, STATE_OUT_REDIR, STATE_APPEND_REDIR } state = STATE_NORMAL;
+
+    token = strtok(line, " \t");
+    while (token != NULL) {
+        switch (state) {
+            case STATE_NORMAL:
+                if (strcmp(token, "<") == 0) {
+                    state = STATE_IN_REDIR;
+                } else if (strcmp(token, ">") == 0) {
+                    state = STATE_OUT_REDIR;
+                } else if (strcmp(token, ">>") == 0) {
+                    state = STATE_APPEND_REDIR;
+                } else {
+                    if (argc < MAX_ARGS - 1) {
+                        cmd->argv[argc++] = token;
+                    }
+                }
+                break;
+
+            case STATE_IN_REDIR:
+                cmd->input_file = token;
+                state = STATE_NORMAL; // normal state
+                break;
+
+            case STATE_OUT_REDIR:
+                cmd->output_file = token;
+                cmd->append = 0; // cover state
+                state = STATE_NORMAL;
+                break;
+
+            case STATE_APPEND_REDIR:
+                cmd->output_file = token;
+                cmd->append = 1; // append state
+                state = STATE_NORMAL;
+                break;
+        }
+        token = strtok(NULL, " \t");
+    }
+
+    // 3. check analysis state
+    if (state != STATE_NORMAL) {
+        fprintf(stderr, "mumsh: syntax error near unexpected token `newline'\n");
+        return 0;
+    }
+    
+    if (argc == 0) {
+        return 0;
+    }
+
+    // 4. add NULL to argv
+    // execvp requires ending with NULL
+    cmd->argv[argc] = NULL;
+    
+    return 1; // success
 }
