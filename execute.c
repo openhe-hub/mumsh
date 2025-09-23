@@ -72,4 +72,3 @@ void execute_pipeline(command_t *cmds, int num_cmds) {
         }
     }
 }
-    

@@ -1,7 +1,7 @@
 // main.c
 #include "mumsh.h"
 
-int main() {
+int main(void) {
     char line[MAX_LINE];
     command_t cmd;
 
