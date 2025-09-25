@@ -6,5 +6,6 @@
 
 int read_command_line(char *line);
 int parse_command_line(char *line, command_t *cmd);
+void preprocess_line(const char *input, char *output);
 
 #endif

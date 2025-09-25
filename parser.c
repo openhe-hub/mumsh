@@ -18,6 +18,39 @@ int read_command_line(char *line) {
     return 0;
 }
 
+void preprocess_line(const char *input, char *output) {
+    int i = 0;
+    int j = 0;
+
+    while (input[i] != '\0' && j < MAX_LINE - 2) { // size for potential space & \0
+        // special ch
+        if (input[i] == '<' || input[i] == '>' || input[i] == '|') {
+            // add space before special ch
+            if (j > 0 && output[j - 1] != ' ') {
+                output[j++] = ' ';
+            }
+            
+            // copy
+            output[j++] = input[i];
+            
+            // special check >> <<
+            if (input[i] == '>' && input[i + 1] == '>') {
+                output[j++] = input[++i]; 
+            }
+
+            // add space after special ch
+            if (input[i + 1] != ' ' && input[i + 1] != '\0') {
+                output[j++] = ' ';
+            }
+        } else {
+            // normal ch
+            output[j++] = input[i];
+        }
+        i++;
+    }
+    output[j] = '\0'; 
+}
+
 int parse_command_line(char *line, command_t *cmd) {
     // 1. reset command_t
     cmd->input_file = NULL;

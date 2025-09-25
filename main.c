@@ -7,6 +7,7 @@
 
 int main(void) {
     char line[MAX_LINE];
+    char processed_line[MAX_LINE];
     command_t cmd;
 
     while (1) {
@@ -18,7 +19,9 @@ int main(void) {
             break;
         }
 
-        int num_cmds = parse_command_line(line, &cmd);
+        preprocess_line(line, processed_line);
+
+        int num_cmds = parse_command_line(processed_line, &cmd);
 
         if (num_cmds > 0) {
             execute_pipeline(&cmd, num_cmds);
