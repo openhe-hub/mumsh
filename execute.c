@@ -1,6 +1,8 @@
 // execute.c
 #include "mumsh.h"
 #include "execute.h"
+#include "builtins.h"
+#include "parser.h"
 
 void handle_redirection(command_t *cmd) {
     // 1. handle redirection for input

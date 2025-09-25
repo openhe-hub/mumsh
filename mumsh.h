@@ -22,8 +22,4 @@ typedef struct {
     int append;             
 } command_t;
 
-#include "parser.h"
-#include "execute.h"
-#include "builtins.h"
-
 #endif

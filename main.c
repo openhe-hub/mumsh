@@ -1,5 +1,7 @@
 // main.c
 #include "mumsh.h"
+#include "parser.h"
+#include "execute.h"
 
 int main(void) {
     char line[MAX_LINE];
