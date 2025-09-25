@@ -1,4 +1,7 @@
 // parser.c
+#include <stdio.h>
+#include <string.h>
+
 #include "mumsh.h"
 #include "parser.h"
 

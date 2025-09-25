@@ -1,4 +1,6 @@
 // main.c
+#include <stdio.h>
+
 #include "mumsh.h"
 #include "parser.h"
 #include "execute.h"

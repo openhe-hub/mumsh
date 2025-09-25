@@ -2,12 +2,12 @@
 #ifndef MUMSH_H
 #define MUMSH_H
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <sys/wait.h>
-#include <fcntl.h>
+// #include <stdio.h>
+// #include <stdlib.h>
+// #include <string.h>
+// #include <unistd.h>
+// #include <sys/wait.h>
+// #include <fcntl.h>
 
 // --- global const ---
 #define MAX_LINE 1024
