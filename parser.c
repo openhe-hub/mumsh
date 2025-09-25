@@ -33,7 +33,7 @@ int parse_command_line(char *line, command_t *cmd) {
     }
 
     // 2. split line into tokens
-    char *token;
+    char *token = NULL;
     int argc = 0;
     // FSM
     enum { STATE_NORMAL, STATE_IN_REDIR, STATE_OUT_REDIR, STATE_APPEND_REDIR } state = STATE_NORMAL;

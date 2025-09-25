@@ -9,7 +9,6 @@
 #include "mumsh.h"
 #include "execute.h"
 #include "builtins.h"
-#include "parser.h"
 
 void handle_redirection(command_t *cmd) {
     // 1. handle redirection for input
@@ -76,7 +75,7 @@ void execute_pipeline(command_t *cmds, int num_cmds) {
         fprintf(stderr, "%s: command not found\n", cmds[0].argv[0]);
         exit(CMD_NOT_FOUND_CODE);
     } else {
-        int status;
+        int status = 0;
         if(waitpid(pid, &status, 0) == -1){
             perror("waitpid");
         }
