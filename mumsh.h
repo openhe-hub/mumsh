@@ -2,16 +2,12 @@
 #ifndef MUMSH_H
 #define MUMSH_H
 
-// #include <stdio.h>
-// #include <stdlib.h>
-// #include <string.h>
-// #include <unistd.h>
-// #include <sys/wait.h>
-// #include <fcntl.h>
-
 // --- global const ---
 #define MAX_LINE 1024
 #define MAX_ARGS 64
+#define MAX_CMDS 16
+#define MAX_PATH 1024
+#define MAX_NUM_PIPE 64
 #define PROMPT "mumsh $ "
 
 // --- structure ---

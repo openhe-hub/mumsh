@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
+#include <signal.h>
 
 #include "mumsh.h"
 #include "execute.h"
@@ -49,35 +50,82 @@ void handle_redirection(command_t *cmd) {
 }
 
 void execute_pipeline(command_t *cmds, int num_cmds) {
-    if (num_cmds == 0 || cmds[0].argv[0] == NULL) {
+    if (num_cmds == 0) return;
+
+    // 1. exit
+    if (strcmp(cmds[0].argv[0], "exit") == 0) {
+        handle_builtin_command(&cmds[0]); 
         return;
     }
-
-    // check is builtin cmd
-    if (num_cmds == 1 && is_builtin_command(cmds[0].argv[0])) {
+    // 2. cd 
+    if (num_cmds == 1 && strcmp(cmds[0].argv[0], "cd") == 0) {
         handle_builtin_command(&cmds[0]);
-        return;
+        return; 
     }
 
-    // exec other cmd
-    pid_t pid = fork();
-    if(pid < 0){
-        perror("fork");
-        return;
-    }
+    int num_pipes = num_cmds - 1;
+    int pipe_fds[MAX_NUM_PIPE][2]; 
+    pid_t pids[MAX_NUM_PIPE];
 
-    if(pid == 0){
-        // redirection
-        handle_redirection(&cmds[0]);
-
-        // exec
-        execvp(cmds[0].argv[0], cmds[0].argv);
-        fprintf(stderr, "%s: command not found\n", cmds[0].argv[0]);
-        exit(CMD_NOT_FOUND_CODE);
-    } else {
-        int status = 0;
-        if(waitpid(pid, &status, 0) == -1){
-            perror("waitpid");
+    for (int i = 0; i < num_pipes; i++) {
+        if (pipe(pipe_fds[i]) == -1) {
+            perror("pipe");
+            return;
         }
+    }
+
+    // 2. child processes loop
+    for (int i = 0; i < num_cmds; i++) {
+        pids[i] = fork();
+        if (pids[i] < 0) {
+            perror("fork");
+            return;
+        }
+
+        if (pids[i] == 0) { 
+            signal(SIGINT, SIG_DFL); 
+            
+            // a. redirect input
+            if (i > 0) {
+                dup2(pipe_fds[i - 1][0], STDIN_FILENO);
+            }
+
+            // b. redirect output
+            if (i < num_cmds - 1) {
+                dup2(pipe_fds[i][1], STDOUT_FILENO);
+            }
+            
+            // c. close pipe
+            for (int j = 0; j < num_pipes; j++) {
+                close(pipe_fds[j][0]);
+                close(pipe_fds[j][1]);
+            }
+
+            // d. handle io redirection
+            handle_redirection(&cmds[i]);
+
+            // e. exec cmds
+            // builtin cmds
+            if (is_builtin_command(cmds[i].argv[0])) {
+                handle_builtin_command(&cmds[i]);
+                exit(EXIT_SUCCESS); 
+            } else {
+                // external cmds
+                execvp(cmds[i].argv[0], cmds[i].argv);
+                perror(cmds[i].argv[0]);
+                exit(EXIT_FAILURE);
+            }
+        }
+    }
+
+    // father process, close pipes
+    for (int i = 0; i < num_pipes; i++) {
+        close(pipe_fds[i][0]);
+        close(pipe_fds[i][1]);
+    }
+
+    // wait all child processed ending
+    for (int i = 0; i < num_cmds; i++) {
+        waitpid(pids[i], NULL, 0);
     }
 }

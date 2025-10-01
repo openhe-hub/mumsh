@@ -51,76 +51,63 @@ void preprocess_line(const char *input, char *output) {
     output[j] = '\0'; 
 }
 
-int parse_command_line(char *line, command_t *cmd) {
-    // 1. reset command_t
+static int parse_single_command(char *command_str, command_t *cmd) {
     cmd->input_file = NULL;
     cmd->output_file = NULL;
     cmd->append = 0;
-    for (int i = 0; i < MAX_ARGS; i++) {
-        cmd->argv[i] = NULL;
-    }
+    for (int i = 0; i < MAX_ARGS; i++) cmd->argv[i] = NULL;
 
-    // if null, return 0
-    if (line == NULL || *line == '\0') {
-        return 0;
-    }
+    if (command_str == NULL || *command_str == '\0') return 0;
 
-    // 2. split line into tokens
-    char *token = NULL;
+    char *token;
     int argc = 0;
-    // FSM
     enum { STATE_NORMAL, STATE_IN_REDIR, STATE_OUT_REDIR, STATE_APPEND_REDIR } state = STATE_NORMAL;
-
-    token = strtok(line, " \t");
+    
+    char *saveptr; 
+    token = strtok_r(command_str, " \t", &saveptr);
     while (token != NULL) {
         switch (state) {
             case STATE_NORMAL:
-                if (strcmp(token, "<") == 0) {
-                    state = STATE_IN_REDIR;
-                } else if (strcmp(token, ">") == 0) {
-                    state = STATE_OUT_REDIR;
-                } else if (strcmp(token, ">>") == 0) {
-                    state = STATE_APPEND_REDIR;
-                } else {
-                    if (argc < MAX_ARGS - 1) {
-                        cmd->argv[argc++] = token;
-                    }
-                }
+                if (strcmp(token, "<") == 0) state = STATE_IN_REDIR;
+                else if (strcmp(token, ">") == 0) state = STATE_OUT_REDIR;
+                else if (strcmp(token, ">>") == 0) state = STATE_APPEND_REDIR;
+                else if (argc < MAX_ARGS - 1) cmd->argv[argc++] = token;
                 break;
-
             case STATE_IN_REDIR:
-                cmd->input_file = token;
-                state = STATE_NORMAL; // normal state
-                break;
-
+                cmd->input_file = token; state = STATE_NORMAL; break;
             case STATE_OUT_REDIR:
-                cmd->output_file = token;
-                cmd->append = 0; // cover state
-                state = STATE_NORMAL;
-                break;
-
+                cmd->output_file = token; cmd->append = 0; state = STATE_NORMAL; break;
             case STATE_APPEND_REDIR:
-                cmd->output_file = token;
-                cmd->append = 1; // append state
-                state = STATE_NORMAL;
-                break;
+                cmd->output_file = token; cmd->append = 1; state = STATE_NORMAL; break;
         }
-        token = strtok(NULL, " \t");
+        token = strtok_r(NULL, " \t", &saveptr);
     }
 
-    // 3. check analysis state
     if (state != STATE_NORMAL) {
         fprintf(stderr, "mumsh: syntax error near unexpected token `newline'\n");
         return 0;
     }
-    
-    if (argc == 0) {
-        return 0;
-    }
+    return (argc > 0);
+}
 
-    // 4. add NULL to argv
-    // execvp requires ending with NULL
-    cmd->argv[argc] = NULL;
+
+
+int parse_command_line(char *line, command_t *cmds) {
+    char *command_str;
+    int num_cmds = 0;
     
-    return 1; // success
+    char *line_ptr = line; 
+    
+    // split by |
+    while ((command_str = strsep(&line_ptr, "|")) != NULL && num_cmds < MAX_CMDS) {
+        
+        // parse every single cmd
+        if (parse_single_command(command_str, &cmds[num_cmds])) {
+            num_cmds++;
+        } else if (line_ptr != NULL) { 
+             fprintf(stderr, "mumsh: syntax error near unexpected token `|'\n");
+             return 0; 
+        }
+    }
+    return num_cmds;
 }

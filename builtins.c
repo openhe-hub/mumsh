@@ -8,6 +8,7 @@
 #include "builtins.h"
 
 int is_builtin_command(const char* cmd) {
+    if (cmd==NULL) return 0;
     return strcmp(cmd, "exit") == 0 || strcmp(cmd, "cd") == 0 || strcmp(cmd, "pwd") == 0;
 }
 
@@ -22,5 +23,11 @@ void handle_builtin_command(command_t *cmd) {
             perror("mumsh: cd");
         }
     } else if (strcmp(cmd->argv[0], "pwd") == 0) {
+        char cwd[MAX_PATH];
+        if (getcwd(cwd, sizeof(cwd)) != NULL) {
+            printf("%s\n", cwd);
+        } else {
+            perror("mumsh: pwd");
+        }
     }
 }
