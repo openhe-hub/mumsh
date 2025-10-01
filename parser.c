@@ -1,4 +1,6 @@
 // parser.c
+#define _GNU_SOURCE
+
 #include <stdio.h>
 #include <string.h>
 
@@ -64,7 +66,7 @@ static int parse_single_command(char *command_str, command_t *cmd) {
     enum { STATE_NORMAL, STATE_IN_REDIR, STATE_OUT_REDIR, STATE_APPEND_REDIR } state = STATE_NORMAL;
     
     char *saveptr = NULL; 
-    token = (char*) strtok_r(command_str, " \t", &saveptr);
+    token = strtok_r(command_str, " \t", &saveptr);
     while (token != NULL) {
         switch (state) {
             case STATE_NORMAL:
@@ -80,7 +82,7 @@ static int parse_single_command(char *command_str, command_t *cmd) {
             case STATE_APPEND_REDIR:
                 cmd->output_file = token; cmd->append = 1; state = STATE_NORMAL; break;
         }
-        token = (char*) strtok_r(NULL, " \t", &saveptr);
+        token = strtok_r(NULL, " \t", &saveptr);
     }
 
     if (state != STATE_NORMAL) {
