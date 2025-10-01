@@ -6,13 +6,19 @@
 #include "parser.h"
 #include "execute.h"
 
+void handle_sigint(int sig) {
+    (void)sig;
+    printf("\n%s", PROMPT);
+    fflush(stdout);
+}
+
 int main(void) {
     char line[MAX_LINE];
     char processed_line[MAX_LINE];
     command_t cmds[MAX_CMDS];
 
     // ignore ctrl c
-    signal(SIGINT, SIG_IGN); 
+    signal(SIGINT, handle_sigint); 
 
     while (1) {
         printf(PROMPT);
