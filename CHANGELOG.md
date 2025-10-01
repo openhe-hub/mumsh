@@ -7,3 +7,6 @@
 1. fix all clang-tidy check failure
 2. add preprocess for parser
 3. release p1m1
+### 2025-10-02
+1. finish milestone 2 coding
+2. fix ctrl-c bugs
