@@ -1,5 +1,5 @@
 CC = clang-18
-CFLAGS = -std=gnu17 -O2  -Wall -Wextra -Werror -pedantic -Wno-unused-result -Wconversion -Wvla 
+CFLAGS = -std=gnu17 -O2  -Wall -Wextra -Werror -pedantic -Wno-unused-result -Wconversion -Wvla -Iinclude
 MUMSH_SRC = $(wildcard *.c) $(wildcard src/*.c)
 MUMSH = mumsh
 MUMSH_ASAN = mumsh_asan
