@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 
 #include "mumsh.h"
 #include "parser.h"
@@ -111,26 +112,47 @@ static int parse_single_command(char *command_str, command_t *cmd) {
 
 
 
+
 int parse_command_line(char *line, command_t *cmds) {
-    char *command_str = NULL;
+    char *line_ptr = line;
+    char *command_str;
     int num_cmds = 0;
-    
-    char *line_ptr = line; 
-    
-    // split by |
+    int is_empty_input = 1;
+
+    for (int i = 0; line[i]; i++) {
+        if (!isspace((unsigned char)line[i])) {
+            is_empty_input = 0;
+            break;
+        }
+    }
+
+    if (is_empty_input) {
+        return 0;
+    }
+
     while ((command_str = strsep(&line_ptr, "|")) != NULL && num_cmds < MAX_CMDS) {
-        
-        // parse every single cmd
         if (parse_single_command(command_str, &cmds[num_cmds])) {
             if (num_cmds > 0 && cmds[num_cmds].input_file != NULL) {
                 fprintf(stderr, "error: duplicated input redirection\n");
                 return 0;
             }
             num_cmds++;
-        } else if (line_ptr != NULL) { 
-             fprintf(stderr, "mumsh: syntax error near unexpected token `|'\n");
-             return 0; 
+        } else {
+            char *p = command_str;
+            while (*p && isspace((unsigned char)*p)) p++;
+            if (*p == '\0' || *p == '<' || *p == '>') {
+                fprintf(stderr, "error: missing program\n");
+            } else {
+                fprintf(stderr, "mumsh: syntax error near unexpected token `|'\n");
+            }
+            return 0;
         }
     }
+
+    if (num_cmds == 0) {
+        fprintf(stderr, "error: missing program\n");
+        return 0;
+    }
+
     return num_cmds;
 }
