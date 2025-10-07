@@ -74,19 +74,19 @@ static int parse_single_command(char *command_str, command_t *cmd) {
                 if (strcmp(token, "<") == 0) {
                     if (cmd->input_file != NULL) {
                         fprintf(stderr, "error: duplicated input redirection\n");
-                        return 0;
+                        return -1;
                     }
                     state = STATE_IN_REDIR;
                 } else if (strcmp(token, ">") == 0) {
                     if (cmd->output_file != NULL) {
                         fprintf(stderr, "error: duplicated output redirection\n");
-                        return 0;
+                        return -1;
                     }
                     state = STATE_OUT_REDIR;
                 } else if (strcmp(token, ">>") == 0) {
                     if (cmd->output_file != NULL) {
                         fprintf(stderr, "error: duplicated output redirection\n");
-                        return 0;
+                        return -1;
                     }
                     state = STATE_APPEND_REDIR;
                 } else if (argc < MAX_ARGS - 1) {
@@ -105,7 +105,7 @@ static int parse_single_command(char *command_str, command_t *cmd) {
 
     if (state != STATE_NORMAL) {
         fprintf(stderr, "mumsh: syntax error near unexpected token `newline'\n");
-        return 0;
+        return -1;
     }
     return (argc > 0);
 }
@@ -115,44 +115,28 @@ static int parse_single_command(char *command_str, command_t *cmd) {
 
 int parse_command_line(char *line, command_t *cmds) {
     char *line_ptr = line;
-    char *command_str = NULL;
+    char *command_str;
     int num_cmds = 0;
-    int is_empty_input = 1;
-
-    for (int i = 0; line[i]; i++) {
-        if (!isspace((unsigned char)line[i])) {
-            is_empty_input = 0;
-            break;
-        }
-    }
-
-    if (is_empty_input) {
-        return 0;
-    }
 
     while ((command_str = strsep(&line_ptr, "|")) != NULL && num_cmds < MAX_CMDS) {
-        if (parse_single_command(command_str, &cmds[num_cmds])) {
+        int result = parse_single_command(command_str, &cmds[num_cmds]);
+
+        if (result > 0) { // Command parsed successfully
             if (num_cmds > 0 && cmds[num_cmds].input_file != NULL) {
                 fprintf(stderr, "error: duplicated input redirection\n");
                 return 0;
             }
-            num_cmds++;
-        } else {
-            char *p = command_str;
-            while (*p && isspace((unsigned char)*p)) p++;
-            if (*p == '\0' || *p == '<' || *p == '>') {
-                fprintf(stderr, "error: missing program\n");
-            } else {
-                fprintf(stderr, "mumsh: syntax error near unexpected token `|'\n");
+            if (cmds[num_cmds].output_file != NULL && line_ptr != NULL) {
+                fprintf(stderr, "error: duplicated output redirection\n");
+                return 0;
             }
+            num_cmds++;
+        } else if (result == 0) { // Empty command segment
+            fprintf(stderr, "error: missing program\n");
             return 0;
+        } else { // Syntax error found by parse_single_command
+            return 0; // Error message already printed
         }
     }
-
-    if (num_cmds == 0) {
-        fprintf(stderr, "error: missing program\n");
-        return 0;
-    }
-
     return num_cmds;
 }
