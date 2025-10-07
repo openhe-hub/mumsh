@@ -70,10 +70,27 @@ static int parse_single_command(char *command_str, command_t *cmd) {
     while (token != NULL) {
         switch (state) {
             case STATE_NORMAL:
-                if (strcmp(token, "<") == 0) state = STATE_IN_REDIR;
-                else if (strcmp(token, ">") == 0) state = STATE_OUT_REDIR;
-                else if (strcmp(token, ">>") == 0) state = STATE_APPEND_REDIR;
-                else if (argc < MAX_ARGS - 1) cmd->argv[argc++] = token;
+                if (strcmp(token, "<") == 0) {
+                    if (cmd->input_file != NULL) {
+                        fprintf(stderr, "error: duplicated input redirection\n");
+                        return 0;
+                    }
+                    state = STATE_IN_REDIR;
+                } else if (strcmp(token, ">") == 0) {
+                    if (cmd->output_file != NULL) {
+                        fprintf(stderr, "error: duplicated output redirection\n");
+                        return 0;
+                    }
+                    state = STATE_OUT_REDIR;
+                } else if (strcmp(token, ">>") == 0) {
+                    if (cmd->output_file != NULL) {
+                        fprintf(stderr, "error: duplicated output redirection\n");
+                        return 0;
+                    }
+                    state = STATE_APPEND_REDIR;
+                } else if (argc < MAX_ARGS - 1) {
+                    cmd->argv[argc++] = token;
+                }
                 break;
             case STATE_IN_REDIR:
                 cmd->input_file = token; state = STATE_NORMAL; break;
@@ -105,6 +122,10 @@ int parse_command_line(char *line, command_t *cmds) {
         
         // parse every single cmd
         if (parse_single_command(command_str, &cmds[num_cmds])) {
+            if (num_cmds > 0 && cmds[num_cmds].input_file != NULL) {
+                fprintf(stderr, "error: duplicated input redirection\n");
+                return 0;
+            }
             num_cmds++;
         } else if (line_ptr != NULL) { 
              fprintf(stderr, "mumsh: syntax error near unexpected token `|'\n");
