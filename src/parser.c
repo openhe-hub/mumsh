@@ -121,12 +121,12 @@ static int parse_single_command(char *command_str, command_t *cmd) {
             }
             i++;
             if (i >= temp_argc) {
-                fprintf(stderr, "mumsh: syntax error near unexpected token `|'\n");
+                fprintf(stderr, "syntax error near unexpected token `|'\n");
                 return -1;
             }
             if (strcmp(temp_argv[i], "<") == 0 || strcmp(temp_argv[i], ">") == 0 || 
                 strcmp(temp_argv[i], ">>") == 0 || strcmp(temp_argv[i], "|") == 0) {
-                fprintf(stderr, "mumsh: syntax error near unexpected token `%s'\n", temp_argv[i]);
+                fprintf(stderr, "syntax error near unexpected token `%s'\n", temp_argv[i]);
                 return -1;
             }
             cmd->input_file = temp_argv[i];
@@ -137,12 +137,12 @@ static int parse_single_command(char *command_str, command_t *cmd) {
             }
             i++;
             if (i >= temp_argc) {
-                fprintf(stderr, "mumsh: syntax error near unexpected token `|'\n");
+                fprintf(stderr, "syntax error near unexpected token `|'\n");
                 return -1;
             }
             if (strcmp(temp_argv[i], "<") == 0 || strcmp(temp_argv[i], ">") == 0 || 
                 strcmp(temp_argv[i], ">>") == 0 || strcmp(temp_argv[i], "|") == 0) {
-                fprintf(stderr, "mumsh: syntax error near unexpected token `%s'\n", temp_argv[i]);
+                fprintf(stderr, "syntax error near unexpected token `%s'\n", temp_argv[i]);
                 return -1;
             }
             cmd->output_file = temp_argv[i];
@@ -154,12 +154,12 @@ static int parse_single_command(char *command_str, command_t *cmd) {
             }
             i++;
             if (i >= temp_argc) {
-                fprintf(stderr, "mumsh: syntax error near unexpected token `|'\n");
+                fprintf(stderr, "syntax error near unexpected token `|'\n");
                 return -1;
             }
             if (strcmp(temp_argv[i], "<") == 0 || strcmp(temp_argv[i], ">") == 0 || 
                 strcmp(temp_argv[i], ">>") == 0 || strcmp(temp_argv[i], "|") == 0) {
-                fprintf(stderr, "mumsh: syntax error near unexpected token `%s'\n", temp_argv[i]);
+                fprintf(stderr, "syntax error near unexpected token `%s'\n", temp_argv[i]);
                 return -1;
             }
             cmd->output_file = temp_argv[i];
