@@ -6,6 +6,7 @@
 #include <string.h>
 #include <sys/wait.h>
 #include <signal.h>
+#include <errno.h>
 
 #include "mumsh.h"
 #include "execute.h"
@@ -112,7 +113,11 @@ void execute_pipeline(command_t *cmds, int num_cmds) {
             } else {
                 // external cmds
                 execvp(cmds[i].argv[0], cmds[i].argv);
-                perror(cmds[i].argv[0]);
+                if (errno == ENOENT) {
+                    fprintf(stderr, "%s: command not found\n", cmds[i].argv[0]);
+                } else {
+                    perror(cmds[i].argv[0]);
+                }
                 exit(EXIT_FAILURE);
             }
         }
