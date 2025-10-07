@@ -1,13 +1,12 @@
 #include <stdio.h>
 #include <signal.h>
-#include <errno.h>
 #include <string.h>
 
 #include "mumsh.h"
 #include "parser.h"
 #include "execute.h"
 
-volatile sig_atomic_t g_sigint_received = 0;
+static volatile sig_atomic_t g_sigint_received = 0;
 
 void handle_sigint(int sig) {
     (void)sig;
