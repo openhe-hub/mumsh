@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <signal.h>
 #include <string.h>
@@ -6,7 +7,7 @@
 #include "parser.h"
 #include "execute.h"
 
-static volatile sig_atomic_t g_sigint_received = 0;
+static volatile sig_atomic_t g_sigint_received = 0; // NOLINT
 
 void handle_sigint(int sig) {
     (void)sig;
