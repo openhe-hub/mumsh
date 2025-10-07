@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 
 #include "mumsh.h"
 #include "parser.h"
@@ -61,51 +62,99 @@ static int parse_single_command(char *command_str, command_t *cmd) {
 
     if (command_str == NULL || *command_str == '\0') return 0;
 
-    char *token = NULL;
-    int argc = 0;
-    enum { STATE_NORMAL, STATE_IN_REDIR, STATE_OUT_REDIR, STATE_APPEND_REDIR } state = STATE_NORMAL;
-    
-    char *saveptr = NULL; 
-    token = strtok_r(command_str, " \t", &saveptr);
-    while (token != NULL) {
-        switch (state) {
-            case STATE_NORMAL:
-                if (strcmp(token, "<") == 0) {
-                    if (cmd->input_file != NULL) {
-                        fprintf(stderr, "error: duplicated input redirection\n");
-                        return -1;
-                    }
-                    state = STATE_IN_REDIR;
-                } else if (strcmp(token, ">") == 0) {
-                    if (cmd->output_file != NULL) {
-                        fprintf(stderr, "error: duplicated output redirection\n");
-                        return -1;
-                    }
-                    state = STATE_OUT_REDIR;
-                } else if (strcmp(token, ">>") == 0) {
-                    if (cmd->output_file != NULL) {
-                        fprintf(stderr, "error: duplicated output redirection\n");
-                        return -1;
-                    }
-                    state = STATE_APPEND_REDIR;
-                } else if (argc < MAX_ARGS - 1) {
-                    cmd->argv[argc++] = token;
-                }
-                break;
-            case STATE_IN_REDIR:
-                cmd->input_file = token; state = STATE_NORMAL; break;
-            case STATE_OUT_REDIR:
-                cmd->output_file = token; cmd->append = 0; state = STATE_NORMAL; break;
-            case STATE_APPEND_REDIR:
-                cmd->output_file = token; cmd->append = 1; state = STATE_NORMAL; break;
+    char *temp_argv[MAX_ARGS];
+    int temp_argc = 0;
+    char *p = command_str;
+
+    while (*p && temp_argc < MAX_ARGS - 1) {
+        while (*p && isspace((unsigned char)*p)) {
+            p++;
         }
-        token = strtok_r(NULL, " \t", &saveptr);
+        if (*p == '\0') break;
+
+        temp_argv[temp_argc++] = p;
+
+        while (*p && !isspace((unsigned char)*p)) {
+            if (*p == '\'' || *p == '"') {
+                char quote = *p;
+                p++;
+                while (*p && *p != quote) {
+                    p++;
+                }
+                if (*p) p++;
+            } else {
+                p++;
+            }
+        }
+
+        if (*p) {
+            *p = '\0';
+            p++;
+        }
+    }
+    temp_argv[temp_argc] = NULL;
+
+    for (int i = 0; i < temp_argc; i++) {
+        char *read_ptr = temp_argv[i];
+        char *write_ptr = temp_argv[i];
+        while (*read_ptr) {
+            if (*read_ptr == '\'' || *read_ptr == '"') {
+                char quote = *read_ptr;
+                read_ptr++;
+                while (*read_ptr && *read_ptr != quote) {
+                    *write_ptr++ = *read_ptr++;
+                }
+                if (*read_ptr) read_ptr++;
+            } else {
+                *write_ptr++ = *read_ptr++;
+            }
+        }
+        *write_ptr = '\0';
     }
 
-    if (state != STATE_NORMAL) {
-        fprintf(stderr, "mumsh: syntax error near unexpected token `newline'\n");
-        return -1;
+    int argc = 0;
+    for (int i = 0; i < temp_argc; i++) {
+        if (strcmp(temp_argv[i], "<") == 0) {
+            if (cmd->input_file != NULL) {
+                fprintf(stderr, "error: duplicated input redirection\n");
+                return -1;
+            }
+            i++;
+            if (i >= temp_argc) {
+                fprintf(stderr, "mumsh: syntax error near unexpected token `newline'\n");
+                return -1;
+            }
+            cmd->input_file = temp_argv[i];
+        } else if (strcmp(temp_argv[i], ">") == 0) {
+            if (cmd->output_file != NULL) {
+                fprintf(stderr, "error: duplicated output redirection\n");
+                return -1;
+            }
+            i++;
+            if (i >= temp_argc) {
+                fprintf(stderr, "mumsh: syntax error near unexpected token `newline'\n");
+                return -1;
+            }
+            cmd->output_file = temp_argv[i];
+            cmd->append = 0;
+        } else if (strcmp(temp_argv[i], ">>") == 0) {
+            if (cmd->output_file != NULL) {
+                fprintf(stderr, "error: duplicated output redirection\n");
+                return -1;
+            }
+            i++;
+            if (i >= temp_argc) {
+                fprintf(stderr, "mumsh: syntax error near unexpected token `newline'\n");
+                return -1;
+            }
+            cmd->output_file = temp_argv[i];
+            cmd->append = 1;
+        } else {
+            cmd->argv[argc++] = temp_argv[i];
+        }
     }
+    cmd->argv[argc] = NULL;
+
     return (argc > 0);
 }
 
