@@ -121,7 +121,7 @@ static int parse_single_command(char *command_str, command_t *cmd) {
             }
             i++;
             if (i >= temp_argc) {
-                fprintf(stderr, "mumsh: syntax error near unexpected token `newline'\n");
+                fprintf(stderr, "mumsh: syntax error near unexpected token `|'\n");
                 return -1;
             }
             if (strcmp(temp_argv[i], "<") == 0 || strcmp(temp_argv[i], ">") == 0 || 
@@ -137,7 +137,7 @@ static int parse_single_command(char *command_str, command_t *cmd) {
             }
             i++;
             if (i >= temp_argc) {
-                fprintf(stderr, "mumsh: syntax error near unexpected token `newline'\n");
+                fprintf(stderr, "mumsh: syntax error near unexpected token `|'\n");
                 return -1;
             }
             if (strcmp(temp_argv[i], "<") == 0 || strcmp(temp_argv[i], ">") == 0 || 
@@ -154,7 +154,7 @@ static int parse_single_command(char *command_str, command_t *cmd) {
             }
             i++;
             if (i >= temp_argc) {
-                fprintf(stderr, "mumsh: syntax error near unexpected token `newline'\n");
+                fprintf(stderr, "mumsh: syntax error near unexpected token `|'\n");
                 return -1;
             }
             if (strcmp(temp_argv[i], "<") == 0 || strcmp(temp_argv[i], ">") == 0 || 
@@ -172,8 +172,6 @@ static int parse_single_command(char *command_str, command_t *cmd) {
 
     return (argc > 0);
 }
-
-
 
 
 int parse_command_line(char *line, command_t *cmds) {
