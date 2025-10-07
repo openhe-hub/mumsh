@@ -39,7 +39,7 @@ void handle_redirection(command_t *cmd) {
         // file code: 0644: owner(rw-), group(r--), others(r--)
         int fd_out = open(cmd->output_file, flags, 0644);
         if (fd_out == -1){
-            perror(cmd->output_file);
+            fprintf(stderr, "%s: Permission denied\n", cmd->output_file);
             exit(EXIT_FAILURE);
         }
         if (dup2(fd_out, STDOUT_FILENO) == -1){

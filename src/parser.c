@@ -115,7 +115,7 @@ static int parse_single_command(char *command_str, command_t *cmd) {
 
 int parse_command_line(char *line, command_t *cmds) {
     char *line_ptr = line;
-    char *command_str;
+    char *command_str = NULL;
     int num_cmds = 0;
     int is_empty_input = 1;
 
