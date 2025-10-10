@@ -11,6 +11,7 @@
 As per the project requirements, `mumsh` supports the following features:
 
 *   **Command Parsing and Execution**: A read-parse-execute loop to run commands with arguments.
+*   **Most Bash-Like Commands**
 *   **I/O Redirection**:
     *   Output redirection (overwrite): `>`
     *   Output redirection (append): `>>`
@@ -23,9 +24,7 @@ As per the project requirements, `mumsh` supports the following features:
 *   **Signal Handling**:
     *   `CTRL-C`: Interrupt running commands.
     *   `CTRL-D`: Exit the shell if the command line is empty.
-*   **Background Jobs**: Run commands in the background using `&`.
-*   **Job Control**: A `jobs` command to list background tasks.
-*   **Error Handling**: Provides clear error messages for issues like command not found, file not found, or permission denied.
+*   **Error Handling**: Provides clear error messages for issues like `command not found`, `file not found`, or `permission denied`.
 
 ## Getting Started
 
@@ -63,7 +62,7 @@ This project follows the agile development practices outlined in [doc/agile_dev_
 
 ### Continuous Integration
 
-Code quality and correctness are tested through Drone CI. Tests are triggered on commits with messages starting with the keyword `joj`.
+Code quality and correctness are tested through Drone CI. Tests are triggered on commits with messages starting with the keyword `joj` (`um-sjtu joj`).
 
 ### Building for Debugging
 
