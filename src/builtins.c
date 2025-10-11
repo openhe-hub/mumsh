@@ -4,9 +4,11 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <errno.h>
- 
+
+#ifndef __CPPCHECK__ 
 #include "mumsh.h"    // cppcheck-suppress missingInclude NOLINT
 #include "builtins.h" // cppcheck-suppress missingInclude NOLINT
+#endif
 
 int is_builtin_command(const char* cmd) {
     if (cmd==NULL) return 0;
