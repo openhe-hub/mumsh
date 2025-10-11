@@ -45,7 +45,7 @@ int main(void) {
     while (1) {
         g_sigint_received = 0; 
         
-        printf(PROMPT);
+        printf("%s", PROMPT);
         fflush(stdout);
 
         int read_status = interruptible_read_command_line(line);

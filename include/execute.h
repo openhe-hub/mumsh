@@ -1,6 +1,6 @@
 // execute.h
-#ifndef EXECUTE_H
-#define EXECUTE_H
+#ifndef INCLUDE_EXECUTE_H_
+#define INCLUDE_EXECUTE_H_
 
 #include "mumsh.h"
 
@@ -10,4 +10,4 @@ void handle_redirection(command_t *cmd);
 
 void execute_pipeline(command_t *cmds, int num_cmds);
 
-#endif
+#endif  // INCLUDE_EXECUTE_H_

@@ -1,6 +1,6 @@
 // mumsh.h
-#ifndef MUMSH_H
-#define MUMSH_H
+#ifndef INCLUDE_MUMSH_H_
+#define INCLUDE_MUMSH_H_
 
 // --- global const ---
 #define MAX_LINE 1024
@@ -18,4 +18,4 @@ typedef struct {
     int append;             
 } command_t;
 
-#endif
+#endif // INCLUDE_EXECUTE_H_

@@ -1,10 +1,10 @@
 // builtins.h
-#ifndef BUILTINS_H
-#define BUILTINS_H
+#ifndef INCLUDE_BUILTINS_H_
+#define INCLUDE_BUILTINS_H_
 
 #include "mumsh.h"
 
 int is_builtin_command(const char* cmd);
 void handle_builtin_command(command_t *cmd);
 
-#endif
+#endif  // INCLUDE_BUILTINS_H_
