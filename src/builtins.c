@@ -5,8 +5,10 @@
 #include <unistd.h>
 #include <errno.h>
  
-#include "mumsh.h"  // cppcheck-suppress missingInclude
-#include "builtins.h"  // cppcheck-suppress missingInclude
+// cppcheck-suppress missingInclude
+#include "mumsh.h"  // NOLINT
+#include "builtins.h" // NOLINT
+// cppcheck-suppress missingInclude
 
 int is_builtin_command(const char* cmd) {
     if (cmd==NULL) return 0;

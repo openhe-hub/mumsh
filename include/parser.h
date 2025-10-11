@@ -2,7 +2,9 @@
 #ifndef INCLUDE_PARSER_H_
 #define INCLUDE_PARSER_H_
 
-#include "mumsh.h" // cppcheck-suppress missingInclude
+// cppcheck-suppress missingInclude
+#include "mumsh.h" // NOLINT
+// cppcheck-suppress missingInclude
 
 int read_command_line(char *line);
 int parse_command_line(char *line, command_t *cmds);

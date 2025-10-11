@@ -3,9 +3,11 @@
 #include <signal.h>
 #include <string.h>
 
-#include "mumsh.h"  // cppcheck-suppress missingInclude
-#include "parser.h"  // cppcheck-suppress missingInclude
-#include "execute.h"  // cppcheck-suppress missingInclude
+// cppcheck-suppress missingInclude
+#include "mumsh.h"  // NOLINT
+#include "parser.h"  // NOLINT
+#include "execute.h"  // NOLINT
+// cppcheck-suppress missingInclude
 
 static volatile sig_atomic_t g_sigint_received = 0; // NOLINT
 

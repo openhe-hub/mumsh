@@ -5,8 +5,10 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "mumsh.h" // cppcheck-suppress missingInclude
-#include "parser.h" // cppcheck-suppress missingInclude
+// cppcheck-suppress missingInclude
+#include "mumsh.h"  // NOLINT
+#include "parser.h" // NOLINT
+// cppcheck-suppress missingInclude
 
 int read_command_line(char *line) {
     if(fgets(line, MAX_LINE, stdin) == NULL) {
