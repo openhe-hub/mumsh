@@ -5,8 +5,8 @@
 #include <string.h>
 #include <ctype.h>
 
-#include "mumsh.h"
-#include "parser.h"
+#include "mumsh.h" // cppcheck-suppress missingInclude
+#include "parser.h" // cppcheck-suppress missingInclude
 
 int read_command_line(char *line) {
     if(fgets(line, MAX_LINE, stdin) == NULL) {

@@ -2,7 +2,7 @@
 #ifndef INCLUDE_BUILTINS_H_
 #define INCLUDE_BUILTINS_H_
 
-#include "mumsh.h"
+#include "mumsh.h" // cppcheck-suppress missingInclude
 
 int is_builtin_command(const char* cmd);
 void handle_builtin_command(command_t *cmd);

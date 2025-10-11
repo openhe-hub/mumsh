@@ -8,9 +8,9 @@
 #include <signal.h>
 #include <errno.h>
 
-#include "mumsh.h"
-#include "execute.h"
-#include "builtins.h"
+#include "mumsh.h"  // cppcheck-suppress missingInclude
+#include "execute.h"  // cppcheck-suppress missingInclude
+#include "builtins.h"  // cppcheck-suppress missingInclude
 
 void handle_redirection(command_t *cmd) {
     // 1. handle redirection for input

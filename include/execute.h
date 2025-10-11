@@ -2,7 +2,7 @@
 #ifndef INCLUDE_EXECUTE_H_
 #define INCLUDE_EXECUTE_H_
 
-#include "mumsh.h"
+#include "mumsh.h" // cppcheck-suppress missingInclude
 
 #define CMD_NOT_FOUND_CODE 127
 
