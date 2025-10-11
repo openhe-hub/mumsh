@@ -8,11 +8,9 @@
 #include <signal.h>
 #include <errno.h>
 
-#ifndef __CPPCHECK__ 
-#include "mumsh.h"    // cppcheck-suppress missingInclude NOLINT
-#include "execute.h"  // cppcheck-suppress missingInclude NOLINT
-#include "builtins.h" // cppcheck-suppress missingInclude NOLINT
-#endif
+#include "../include/mumsh.h" // NOLINT
+#include "../include/execute.h" // NOLINT
+#include "../include/builtins.h" // NOLINT
 
 void handle_redirection(command_t *cmd) {
     // 1. handle redirection for input
