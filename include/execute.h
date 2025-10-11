@@ -2,8 +2,9 @@
 #ifndef INCLUDE_EXECUTE_H_
 #define INCLUDE_EXECUTE_H_
 
- 
+#ifndef __CPPCHECK__ 
 #include "mumsh.h" // cppcheck-suppress missingInclude NOLINT
+#endif
 
 #define CMD_NOT_FOUND_CODE 127
 
